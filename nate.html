@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nate - SkinNate</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    #chat-toggle {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      background: #89CFE4;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+      z-index: 9999;
+      transition: background 0.2s;
+    }
+
+    #chat-toggle:hover { background: #6bbcd4; }
+
+    #chat-toggle svg {
+      width: 26px;
+      height: 26px;
+      fill: white;
+    }
+
+    #chat-window {
+      position: fixed;
+      bottom: 90px;
+      right: 24px;
+      width: 360px;
+      max-height: 560px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      z-index: 9998;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    #chat-window.open {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+
+    #chat-header {
+      background: #89CFE4;
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    #chat-header .avatar {
+      width: 36px;
+      height: 36px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #89CFE4;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    #chat-header .info h3 { font-size: 15px; font-weight: 600; }
+    #chat-header .info p { font-size: 12px; opacity: 0.85; margin-top: 1px; }
+
+    #chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #chat-messages::-webkit-scrollbar { width: 4px; }
+    #chat-messages::-webkit-scrollbar-track { background: transparent; }
+    #chat-messages::-webkit-scrollbar-thumb { background: #d0e8f0; border-radius: 4px; }
+
+    .message {
+      max-width: 84%;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 10px 14px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message.bot {
+      background: #f0f7fa;
+      color: #1a1a1a;
+      align-self: flex-start;
+    }
+
+    .message.user {
+      background: #89CFE4;
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .message.typing {
+      background: #f0f7fa;
+      color: #888;
+      align-self: flex-start;
+      font-style: italic;
+    }
+
+    #chat-input-area {
+      padding: 12px 16px;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #chat-input {
+      flex: 1;
+      border: 1.5px solid #d0e8f0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      resize: none;
+      line-height: 1.4;
+      max-height: 96px;
+      overflow-y: auto;
+      transition: border-color 0.15s;
+    }
+
+    #chat-input:focus { border-color: #89CFE4; }
+
+    #send-btn {
+      background: #89CFE4;
+      border: none;
+      border-radius: 6px;
+      width: 38px;
+      height: 38px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      align-self: flex-end;
+      transition: background 0.15s;
+    }
+
+    #send-btn:hover { background: #6bbcd4; }
+    #send-btn:disabled { background: #c0dde8; cursor: default; }
+
+    #send-btn svg { width: 18px; height: 18px; fill: white; }
+
+    .cta-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: #89CFE4;
+      font-weight: 600;
+      text-decoration: underline;
+      font-size: 13px;
+    }
+
+    @media (max-width: 400px) {
+      #chat-window { width: calc(100vw - 20px); right: 10px; bottom: 80px; }
+    }
+  </style>
+</head>
+<body>
+
+<button id="chat-toggle" aria-label="Apri chat">
+  <svg viewBox="0 0 24 24"><path d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+</button>
+
+<div id="chat-window" role="dialog" aria-label="Chat con Nate">
+  <div id="chat-header">
+    <div class="avatar">N</div>
+    <div class="info">
+      <h3>Nate</h3>
+      <p>Assistente SkinNate</p>
+    </div>
+  </div>
+
+  <div id="chat-messages"></div>
+
+  <div id="chat-input-area">
+    <textarea id="chat-input" placeholder="Scrivi un messaggio..." rows="1"></textarea>
+    <button id="send-btn" aria-label="Invia">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const toggle = document.getElementById('chat-toggle');
+  const chatWindow = document.getElementById('chat-window');
+  const messagesEl = document.getElementById('chat-messages');
+  const input = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-btn');
+
+  let isOpen = false;
+  let greetingDone = false;
+  let isLoading = false;
+
+  // Conversation history sent to server
+  const history = [];
+
+  function addMessage(text, sender) {
+    const el = document.createElement('div');
+    el.className = `message ${sender}`;
+
+    // Convert URLs to clickable links
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    el.innerHTML = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(urlRegex, '<a class="cta-link" href="$1" target="_blank" rel="noopener">$1</a>');
+
+    messagesEl.appendChild(el);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return el;
+  }
+
+  function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'message typing';
+    el.id = 'typing-indicator';
+    el.textContent = 'Nate sta scrivendo...';
+    messagesEl.appendChild(el);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('typing-indicator');
+    if (el) el.remove();
+  }
+
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text || isLoading) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    addMessage(text, 'user');
+
+    history.push({ role: 'user', content: text });
+
+    isLoading = true;
+    sendBtn.disabled = true;
+    showTyping();
+
+    try {
+      const res = await fetch('http://localhost:3000/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history: history.slice(0, -1) }),
+      });
+
+      if (!res.ok) throw new Error('Errore server');
+
+      const data = await res.json();
+      removeTyping();
+      addMessage(data.reply, 'bot');
+      history.push({ role: 'assistant', content: data.reply });
+    } catch (err) {
+      removeTyping();
+      addMessage('Non riesco a rispondere in questo momento. Riprova tra poco.', 'bot');
+      history.pop();
+    } finally {
+      isLoading = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  function showGreeting() {
+    if (greetingDone) return;
+    greetingDone = true;
+    const greeting = "Ciao. Sono Nate, l'assistente di SkinNate. Hai domande sul microneedling o sui nostri kit?";
+    addMessage(greeting, 'bot');
+    history.push({ role: 'assistant', content: greeting });
+  }
+
+  toggle.addEventListener('click', () => {
+    isOpen = !isOpen;
+    chatWindow.classList.toggle('open', isOpen);
+    if (isOpen) {
+      showGreeting();
+      input.focus();
+    }
+  });
+
+  sendBtn.addEventListener('click', sendMessage);
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // Auto-resize textarea
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 96) + 'px';
+  });
+</script>
+</body>
+</html>
