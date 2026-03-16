@@ -200,7 +200,7 @@
 
 <div id="chat-window" role="dialog" aria-label="Chat con Nate">
   <div id="chat-header">
-    <div class="avatar">N</div>
+    <div class="avatar"><img src="https://skinnate.it/cdn/shop/files/LOGOSKINNATE.png" width="30" style="border-radius:50%;display:block;" /></div>
     <div class="info">
       <h3>Nate</h3>
       <p>Assistente SkinNate</p>
@@ -274,7 +274,7 @@
     showTyping();
 
     try {
-      const res = await fetch('http://localhost:3000/chat', {
+      const res = await fetch('https://nate-server-production.up.railway.app/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text, history: history.slice(0, -1) }),
