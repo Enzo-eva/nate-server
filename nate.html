@@ -91,6 +91,19 @@
     #chat-header .info h3 { font-size: 15px; font-weight: 600; }
     #chat-header .info p { font-size: 12px; opacity: 0.85; margin-top: 1px; }
 
+    #chat-close {
+      margin-left: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      font-size: 20px;
+      line-height: 1;
+      padding: 0 2px;
+      opacity: 0.8;
+    }
+    #chat-close:hover { opacity: 1; }
+
     #chat-messages {
       flex: 1;
       overflow-y: auto;
@@ -205,6 +218,7 @@
       <h3>Nate</h3>
       <p>Assistente SkinNate</p>
     </div>
+    <button id="chat-close" aria-label="Chiudi chat">&#x2715;</button>
   </div>
 
   <div id="chat-messages"></div>
@@ -312,6 +326,11 @@
       showGreeting();
       input.focus();
     }
+  });
+
+  document.getElementById('chat-close').addEventListener('click', () => {
+    isOpen = false;
+    chatWindow.classList.remove('open');
   });
 
   sendBtn.addEventListener('click', sendMessage);
